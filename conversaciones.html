@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="/Paneldepaneles/candado.js" data-panel="ventas"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversaciones de WhatsApp – Spotsline</title>
+<style>
+  :root { --bg:#0f0f0f; --card:#1a1a1a; --card2:#222; --line:#333; --txt:#f0f0f0; --sub:#9a9a9a; --acc:#f5c400; --ok:#3ecf8e; --err:#ff6b6b; --wa:#005c4b; --ofi:#1f3b63; }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:14px; }
+  header { padding:20px 24px 8px; max-width:1300px; margin:0 auto; }
+  .volver { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .volver a { display:inline-flex; align-items:center; gap:6px; color:var(--acc); border:1px solid var(--acc); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; text-decoration:none; }
+  .volver a:hover { background:var(--acc); color:#111; }
+  .volver a.sec { color:var(--sub); border-color:var(--line); }
+  .volver a.sec:hover { background:var(--card2); color:var(--txt); }
+  header .marca { font:11px ui-monospace,Consolas,monospace; letter-spacing:.12em; color:#777; text-transform:uppercase; }
+  header h1 { margin:4px 0 6px; font-size:24px; }
+  header p { margin:0; color:var(--sub); }
+  main { max-width:1300px; margin:0 auto; padding:12px 24px 40px; }
+  .app { display:grid; grid-template-columns: 340px 1fr; gap:16px; height: calc(100vh - 190px); min-height:480px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+  .lista-top { padding:12px; border-bottom:1px solid var(--line); display:flex; gap:8px; }
+  input[type=text], textarea { width:100%; background:var(--card2); border:1px solid var(--line); border-radius:8px; color:var(--txt); padding:9px 11px; font:inherit; }
+  textarea { resize:none; min-height:44px; max-height:140px; line-height:1.4; }
+  button { font:inherit; cursor:pointer; border-radius:8px; padding:8px 12px; border:1px solid var(--line); background:var(--card2); color:var(--txt); white-space:nowrap; }
+  button:hover { border-color:#555; }
+  button.pri { background:var(--acc); color:#111; border-color:var(--acc); font-weight:700; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .chats { overflow:auto; flex:1; }
+  .chat { padding:11px 12px; border-bottom:1px solid #262626; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:2px 8px; }
+  .chat:hover { background:#202020; }
+  .chat.on { background:#2a2410; }
+  .chat b { font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chat .hora { color:var(--sub); font-size:11px; }
+  .chat .ult { grid-column:1/3; color:var(--sub); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chat .tags { grid-column:1/3; display:flex; gap:5px; flex-wrap:wrap; margin-top:3px; }
+  .tag { font-size:11px; border-radius:999px; padding:2px 8px; border:1px solid var(--line); color:#ccc; }
+  .tag.bot { border-color:#2d5c4a; color:var(--ok); }
+  .tag.ofi { border-color:#3c5d8f; color:#8fb7ff; }
+  .tag.der { border-color:#5a4a10; color:#f3dd8a; }
+  .vacio { color:var(--sub); padding:24px; text-align:center; }
+  .hilo-top { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .hilo-top .tit { flex:1; min-width:160px; }
+  .hilo-top .tit b { font-size:16px; display:block; }
+  .hilo-top .tit span { color:var(--sub); font-size:12px; }
+  .hilo-top a { color:var(--acc); font-size:12.5px; }
+  .hilo { flex:1; overflow:auto; padding:16px; background:#0b141a; display:flex; flex-direction:column; gap:6px; }
+  .msg { max-width:72%; padding:7px 10px 5px; border-radius:9px; line-height:1.4; white-space:pre-wrap; word-wrap:break-word; font-size:14px; }
+  .msg .pie { font-size:10.5px; color:#9fb3ad; text-align:right; margin-top:3px; }
+  .msg.cliente { background:#202c33; align-self:flex-start; border-top-left-radius:2px; }
+  .msg.bot { background:var(--wa); align-self:flex-end; border-top-right-radius:2px; }
+  .msg.oficina { background:var(--ofi); align-self:flex-end; border-top-right-radius:2px; }
+  .msg.otro { align-self:center; background:transparent; color:var(--sub); font-size:12px; text-align:center; max-width:90%; padding:2px 8px; border:1px dashed #333; }
+  .dia { align-self:center; color:var(--sub); font-size:11.5px; background:#182229; border-radius:6px; padding:3px 9px; margin:6px 0; }
+  .responder { border-top:1px solid var(--line); padding:10px 12px; display:flex; gap:8px; align-items:flex-end; }
+  .aviso { font-size:12.5px; color:#f3dd8a; background:#2a2410; border-top:1px solid #5a4a10; padding:8px 14px; }
+  .err { color:var(--err); }
+  .solo-movil { display:none; }
+  @media (max-width: 820px) {
+    .app { grid-template-columns:1fr; height:auto; }
+    .card.lista { height:70vh; }
+    .card.hilo-card { height:80vh; }
+    .app.viendo .card.lista { display:none; }
+    .app:not(.viendo) .card.hilo-card { display:none; }
+    .solo-movil { display:inline-block; }
+    .msg { max-width:88%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <nav class="volver"><a href="/Panel-Ventas/" title="Volver al Panel de Ventas">‹ Panel de Ventas</a><a class="sec" href="/Paneldepaneles/campanas.html">Campañas y consumo</a><a class="sec" href="/Paneldepaneles/">Panel de Paneles</a></nav>
+  <div class="marca">SPL / Spotsline · Spotty 💡</div>
+  <h1>Conversaciones de WhatsApp</h1>
+  <p>Todo lo que hablan los clientes con Spotty. Podés tomar un chat (el bot deja de contestar) y responder desde acá con el número de la empresa.</p>
+</header>
+<main>
+  <div class="app" id="app">
+    <section class="card lista">
+      <div class="lista-top"><input type="text" id="buscar" placeholder="Buscar cliente, teléfono o vendedor…"><button id="refrescar" title="Actualizar">↻</button></div>
+      <div class="chats" id="chats"><div class="vacio">Cargando…</div></div>
+    </section>
+    <section class="card hilo-card">
+      <div class="hilo-top" id="hiloTop"><div class="tit"><b>Elegí una conversación</b><span>La lista se actualiza sola cada pocos segundos.</span></div></div>
+      <div class="hilo" id="hilo"></div>
+      <div id="avisoVentana"></div>
+      <div class="responder"><textarea id="texto" placeholder="Escribí una respuesta…" disabled></textarea><button class="pri" id="enviar" disabled>Enviar</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var URL_F = 'https://fzylibnqqjznaddgpsjt.supabase.co/functions/v1/whatsapp-bot?api=campanas';
+  var SB = 'https://fzylibnqqjznaddgpsjt.supabase.co', KEY = 'sb_publishable_zHONcBODl6nbPiLS3TSrZw_D8MVJqeE';
+  var CLAVE = 'sb-fzylibnqqjznaddgpsjt-auth-token';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var actual = null, ultimoId = null, odoo = '', chatsCache = [];
+
+  function sesion() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
+  function token() {
+    var s = sesion(); if (!s) return Promise.resolve(null);
+    if (s.expires_at && s.expires_at - Date.now() / 1000 > 60) return Promise.resolve(s.access_token);
+    return fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (n) {
+        if (!n || !n.access_token) return null;
+        if (!n.expires_at) n.expires_at = Math.floor(Date.now() / 1000) + (n.expires_in || 3600);
+        try { localStorage.setItem(CLAVE, JSON.stringify(n)); } catch (e) {}
+        return n.access_token;
+      });
+  }
+  function api(cuerpo) {
+    return token().then(function (t) {
+      return fetch(URL_F, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(cuerpo) });
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('Error ' + r.status)); return j; }); });
+  }
+  function hora(iso) {
+    if (!iso) return '';
+    var d = new Date(iso), hoy = new Date();
+    if (d.toDateString() === hoy.toDateString()) return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    var ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+    if (d.toDateString() === ayer.toDateString()) return 'ayer';
+    return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+  }
+  var QUIEN = { cliente: '', bot: '🤖 ', oficina: '🙋 ', vendedor: '👤 ', sistema: 'ℹ️ ' };
+
+  function pintarLista() {
+    var q = $('buscar').value.trim().toLowerCase();
+    var lista = chatsCache.filter(function (c) { return !q || (c.nombre + ' ' + (c.nombre_wa || '') + ' ' + c.telefono + ' ' + (c.vendedor || '')).toLowerCase().indexOf(q) >= 0; });
+    if (!lista.length) { $('chats').innerHTML = '<div class="vacio">' + (chatsCache.length ? 'Nada con esa búsqueda.' : 'Todavía no hay conversaciones.') + '</div>'; return; }
+    $('chats').innerHTML = lista.map(function (c) {
+      var tags = c.humano ? '<span class="tag ofi">🙋 ' + esc(c.humano_por || 'Oficina') + '</span>' : '<span class="tag bot">🤖 Bot</span>';
+      if (c.vendedor) tags += '<span class="tag der">→ ' + esc(c.vendedor) + '</span>';
+      var u = c.ultimo ? (QUIEN[c.ultimo.rol] || '') + c.ultimo.texto : '';
+      return '<div class="chat' + (c.telefono === actual ? ' on' : '') + '" data-tel="' + esc(c.telefono) + '"><b>' + esc(c.nombre) + '</b><span class="hora">' + esc(hora(c.ultimo_msg_at)) + '</span><div class="ult">' + esc(u) + '</div><div class="tags">' + tags + '</div></div>';
+    }).join('');
+  }
+  function cargarLista() {
+    return api({ accion: 'chats' }).then(function (j) { chatsCache = j.chats; odoo = j.odoo || odoo; pintarLista(); })
+      .catch(function (e) { $('chats').innerHTML = '<div class="vacio err">' + esc(e.message) + '</div>'; });
+  }
+  $('chats').addEventListener('click', function (e) {
+    var el = e.target.closest('.chat'); if (!el) return;
+    abrir(el.getAttribute('data-tel'));
+  });
+  $('buscar').addEventListener('input', pintarLista);
+  $('refrescar').onclick = function () { cargarLista(); if (actual) cargarHilo(true); };
+
+  function pintarHilo(j, forzarAbajo) {
+    var c = j.chat || {}, ms = j.mensajes || [];
+    var nombre = c.cliente || c.nombre_wa || ('+' + c.telefono);
+    var lead = c.lead_id && odoo ? ' · <a href="' + esc(odoo) + '/odoo/crm/' + c.lead_id + '" target="_blank" rel="noopener">Oportunidad #' + c.lead_id + ' en Odoo</a>' : '';
+    $('hiloTop').innerHTML = '<button class="solo-movil" id="atras">‹</button><div class="tit"><b>' + esc(nombre) + '</b><span>+' + esc(c.telefono) + (c.nombre_wa && c.cliente ? ' · ' + esc(c.nombre_wa) : '') + (c.vendedor ? ' · derivado a ' + esc(c.vendedor) : '') + lead + '</span></div>' +
+      (c.humano ? '<span class="tag ofi">🙋 Lo atiende ' + esc(c.humano_por || 'la oficina') + '</span><button id="soltar">🤖 Devolver al bot</button>' : '<span class="tag bot">🤖 Atiende el bot</span><button id="tomar">🙋 Tomar el chat</button>');
+    var hilo = $('hilo'), abajo = forzarAbajo || hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80;
+    var html = '', dia = '';
+    ms.forEach(function (m) {
+      var d = new Date(m.creado).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (d !== dia) { dia = d; html += '<div class="dia">' + esc(d) + '</div>'; }
+      var cls = m.rol === 'cliente' || m.rol === 'bot' || m.rol === 'oficina' ? m.rol : 'otro';
+      var pie = (m.rol === 'bot' ? 'Spotty · ' : m.rol === 'oficina' ? 'Oficina · ' : m.rol === 'vendedor' ? 'Vendedor/oficina al bot · ' : '') + new Date(m.creado).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      html += '<div class="msg ' + cls + '">' + (cls === 'otro' ? (QUIEN[m.rol] || '') : '') + esc(m.texto) + '<div class="pie">' + esc(pie) + '</div></div>';
+    });
+    hilo.innerHTML = html || '<div class="vacio">Sin mensajes.</div>';
+    if (abajo) hilo.scrollTop = hilo.scrollHeight;
+    var abierta = !!j.ventana_abierta;
+    $('texto').disabled = !abierta; $('enviar').disabled = !abierta;
+    $('texto').placeholder = abierta ? (c.humano ? 'Escribí una respuesta…' : 'Escribí una respuesta (al enviar, tomás el chat y el bot deja de contestar)…') : 'No se puede responder';
+    $('avisoVentana').innerHTML = abierta ? '' : '<div class="aviso">Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp solo permite escribirle con una plantilla aprobada. Cuando el cliente vuelva a escribir, vas a poder responder.</div>';
+    var b; if ((b = $('tomar'))) b.onclick = function () { accion('tomar'); };
+    if ((b = $('soltar'))) b.onclick = function () { if (confirm('¿Devolver el chat al bot? Spotty vuelve a contestar los próximos mensajes del cliente.')) accion('soltar'); };
+    if ((b = $('atras'))) b.onclick = function () { $('app').classList.remove('viendo'); actual = null; pintarLista(); };
+    ultimoId = ms.length ? ms[ms.length - 1].id : null;
+  }
+  function cargarHilo(forzar) {
+    var tel = actual; if (!tel) return Promise.resolve();
+    return api({ accion: 'mensajes', telefono: tel }).then(function (j) {
+      if (tel !== actual) return;
+      var nuevoId = j.mensajes.length ? j.mensajes[j.mensajes.length - 1].id : null;
+      if (forzar || nuevoId !== ultimoId) pintarHilo(j, forzar);
+    }).catch(function (e) { $('hilo').innerHTML = '<div class="vacio err">' + esc(e.message) + '</div>'; });
+  }
+  function abrir(tel) {
+    actual = tel; ultimoId = null; $('app').classList.add('viendo'); pintarLista();
+    $('hilo').innerHTML = '<div class="vacio">Cargando…</div>';
+    cargarHilo(true);
+  }
+  function accion(a) {
+    api({ accion: a, telefono: actual }).then(function (j) { pintarHilo(j, true); cargarLista(); }).catch(function (e) { alert(e.message); });
+  }
+  function enviar() {
+    var t = $('texto').value.trim(); if (!t || !actual) return;
+    $('enviar').disabled = true;
+    api({ accion: 'responder', telefono: actual, texto: t }).then(function (j) { $('texto').value = ''; pintarHilo(j, true); cargarLista(); })
+      .catch(function (e) { alert(e.message); }).then(function () { $('enviar').disabled = $('texto').disabled; });
+  }
+  $('enviar').onclick = enviar;
+  $('texto').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } });
+  $('texto').addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(140, this.scrollHeight) + 'px'; });
+
+  (window.PORTAL_ACCESO || Promise.resolve({ es_admin: true })).then(function (a) {
+    if (a && a.es_admin === false) { document.querySelector('main').innerHTML = '<div class="card" style="padding:18px">Las conversaciones son solo para administradores.</div>'; return; }
+    cargarLista().then(function () { var m = /tel=(\d+)/.exec(location.hash); if (m) abrir(m[1]); });
+    setInterval(function () { if (document.hidden) return; cargarLista(); cargarHilo(false); }, 8000);
+  });
+})();
+</script>
+</body>
+</html>
