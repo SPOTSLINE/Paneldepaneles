@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="/Paneldepaneles/candado.js" data-panel="ventas"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campañas de WhatsApp – Spotsline</title>
+<style>
+  :root { --bg:#0f0f0f; --card:#1a1a1a; --card2:#222; --line:#333; --txt:#f0f0f0; --sub:#9a9a9a; --acc:#f5c400; --ok:#3ecf8e; --err:#ff6b6b; --wa:#005c4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:14px; }
+  header { padding:20px 24px 8px; max-width:1100px; margin:0 auto; }
+  header .marca { font:11px ui-monospace,Consolas,monospace; letter-spacing:.12em; color:#777; text-transform:uppercase; }
+  header h1 { margin:4px 0 6px; font-size:24px; }
+  header p { margin:0; color:var(--sub); }
+  main { max-width:1100px; margin:0 auto; padding:12px 24px 60px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h2 { margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px; }
+  .aviso { background:#2a2410; border:1px solid #5a4a10; color:#f3dd8a; border-radius:10px; padding:10px 14px; font-size:13px; line-height:1.45; }
+  label.t { display:block; color:var(--sub); font-size:12px; margin:12px 0 6px; text-transform:uppercase; letter-spacing:.04em; }
+  input[type=text], textarea { width:100%; background:var(--card2); border:1px solid var(--line); border-radius:8px; color:var(--txt); padding:10px 12px; font:inherit; }
+  textarea { min-height:110px; resize:vertical; line-height:1.45; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns:1fr; } }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; max-height:132px; overflow:auto; padding:2px; }
+  .chip { border:1px solid var(--line); background:var(--card2); color:#ddd; border-radius:999px; padding:5px 10px; font-size:12px; cursor:pointer; user-select:none; }
+  .chip.on { background:var(--acc); color:#111; border-color:var(--acc); font-weight:600; }
+  .fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button { font:inherit; cursor:pointer; border-radius:8px; padding:9px 14px; border:1px solid var(--line); background:var(--card2); color:var(--txt); }
+  button.pri { background:var(--acc); color:#111; border-color:var(--acc); font-weight:700; }
+  button.peligro { color:var(--err); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; margin:12px 0; }
+  .kpi { background:var(--card2); border-radius:8px; padding:10px; }
+  .kpi b { display:block; font-size:20px; }
+  .kpi span { color:var(--sub); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #2a2a2a; }
+  th { color:var(--sub); font-weight:500; }
+  .wa { background:#0b141a; border-radius:10px; padding:16px; min-height:160px; }
+  .burbuja { background:var(--wa); color:#e9edef; border-radius:8px 8px 8px 0; padding:8px 10px 6px; max-width:92%; white-space:pre-wrap; line-height:1.4; font-size:14px; }
+  .burbuja .pie { color:#8696a0; font-size:12px; margin-top:6px; }
+  .estado { font-size:11px; padding:3px 8px; border-radius:999px; background:#333; color:#ddd; text-transform:uppercase; letter-spacing:.04em; }
+  .estado.lista, .estado.terminada { background:#13392a; color:var(--ok); }
+  .estado.esperando_aprobacion, .estado.enviando { background:#3a3210; color:var(--acc); }
+  .estado.rechazada, .estado.error_plantilla, .estado.cancelada { background:#3a1616; color:var(--err); }
+  .camp { border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:10px; }
+  .camp .tit { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .sub { color:var(--sub); font-size:12px; }
+  .msg { margin-top:10px; font-size:13px; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .vacio { color:var(--sub); padding:10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">SPL / Spotsline · Spotty 💡</div>
+  <h1>Campañas de WhatsApp</h1>
+  <p>Elegí a qué clientes escribirles, armá el mensaje y Spotty atiende las respuestas y las deriva a cada vendedor.</p>
+</header>
+<main>
+  <div class="aviso" id="avisoPrueba">
+    ⚠️ Por ahora el bot usa el <b>número de prueba</b> de Meta: los mensajes solo les llegan a los celulares registrados en la lista de prueba.
+    Cuando conectemos el número definitivo, las campañas llegan a los clientes reales. Cada mensaje de marketing tiene un costo en Meta.
+  </div>
+
+  <section class="card">
+    <h2>1 · ¿A quién?</h2>
+    <div class="grid2">
+      <div><label class="t">Provincias</label><div class="chips" id="f-provincias"></div></div>
+      <div><label class="t">Segmento</label><div class="chips" id="f-segmentos"></div></div>
+      <div><label class="t">Vendedor</label><div class="chips" id="f-vendedores"></div></div>
+      <div><label class="t">Empresa</label><div class="chips" id="f-empresas"></div></div>
+    </div>
+    <label class="t">Buscar (cliente o localidad, opcional)</label>
+    <input type="text" id="f-buscar" placeholder="ej. Paraná">
+    <div class="fila" style="margin-top:12px"><button id="btnVer">Ver destinatarios</button><span class="sub" id="filtroTxt"></span></div>
+    <div id="destinos"></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Mensaje</h2>
+    <div class="grid2">
+      <div>
+        <label class="t">Nombre de la campaña (interno)</label>
+        <input type="text" id="nombre" placeholder="ej. Entre Ríos – diciembre" maxlength="60">
+        <label class="t">Texto <span style="text-transform:none">(usá <b>{nombre}</b> para el nombre del cliente)</span></label>
+        <textarea id="texto" maxlength="900">Hola {nombre}, ¿cómo estás? 👋 Somos Spotsline 💡
+
+Te escribimos porque esta semana tenemos novedades en iluminación que te pueden interesar. ¿Querés que te pase info?</textarea>
+        <div class="fila" style="margin-top:8px"><button id="btnNombre">+ {nombre}</button><span class="sub" id="largo"></span></div>
+      </div>
+      <div>
+        <label class="t">Así lo ve el cliente</label>
+        <div class="wa"><div class="burbuja"><span id="vista"></span><div class="pie">Respondé BAJA para no recibir más mensajes</div></div></div>
+        <p class="sub">Meta revisa cada mensaje nuevo antes de habilitar el envío (de minutos a 24 h). Evitá promesas de plazos y textos tipo spam.</p>
+      </div>
+    </div>
+    <div class="fila" style="margin-top:12px"><button class="pri" id="btnCrear">Crear campaña y pedir aprobación a Meta</button></div>
+    <div class="msg" id="msgCrear"></div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Campañas <button id="btnRefrescar" style="margin-left:auto;padding:5px 10px;font-size:12px">↻ Actualizar</button></h2>
+    <div id="lista"><div class="vacio">Cargando…</div></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var URL_F = 'https://fzylibnqqjznaddgpsjt.supabase.co/functions/v1/whatsapp-bot?api=campanas';
+  var SB = 'https://fzylibnqqjznaddgpsjt.supabase.co', KEY = 'sb_publishable_zHONcBODl6nbPiLS3TSrZw_D8MVJqeE';
+  var CLAVE = 'sb-fzylibnqqjznaddgpsjt-auth-token';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { return Number(n || 0).toLocaleString('es-AR'); };
+  var sel = { provincias: [], segmentos: [], vendedores: [], empresas: [] };
+  var OPC = { tanda: 50, max_dia: 200 };
+  var muestraNombre = 'Luz Paraná';
+
+  function sesion() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
+  function token() {
+    var s = sesion(); if (!s) return Promise.resolve(null);
+    if (s.expires_at && s.expires_at - Date.now() / 1000 > 60) return Promise.resolve(s.access_token);
+    return fetch(SB + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (n) {
+        if (!n || !n.access_token) return null;
+        if (!n.expires_at) n.expires_at = Math.floor(Date.now() / 1000) + (n.expires_in || 3600);
+        try { localStorage.setItem(CLAVE, JSON.stringify(n)); } catch (e) {}
+        return n.access_token;
+      });
+  }
+  function api(cuerpo) {
+    return token().then(function (t) {
+      return fetch(URL_F, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(cuerpo) });
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ('Error ' + r.status)); return j; }); });
+  }
+  function filtros() { return { provincias: sel.provincias, segmentos: sel.segmentos, vendedores: sel.vendedores, empresas: sel.empresas, buscar: $('f-buscar').value.trim() || undefined }; }
+
+  function chips(id, clave, valores) {
+    var cont = $(id); cont.innerHTML = '';
+    valores.forEach(function (v) {
+      var c = document.createElement('span'); c.className = 'chip'; c.textContent = v.replace(/ \(AR\)$/, '');
+      c.onclick = function () { var i = sel[clave].indexOf(v); if (i >= 0) sel[clave].splice(i, 1); else sel[clave].push(v); c.classList.toggle('on'); resumenFiltro(); };
+      cont.appendChild(c);
+    });
+  }
+  function resumenFiltro() {
+    var p = []; ['provincias', 'segmentos', 'vendedores', 'empresas'].forEach(function (k) { if (sel[k].length) p.push(sel[k].map(function (x) { return x.replace(/ \(AR\)$/, ''); }).join(', ')); });
+    $('filtroTxt').textContent = p.length ? p.join(' · ') : 'Sin filtros = toda la cartera';
+  }
+  function vista() {
+    var t = $('texto').value;
+    $('vista').textContent = t.replace(/\{nombre\}/gi, muestraNombre);
+    $('largo').textContent = t.length + ' / 900 caracteres' + (/\{nombre\}/i.test(t) ? '' : ' · sin {nombre}');
+  }
+
+  $('btnNombre').onclick = function () { var ta = $('texto'); var i = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, i) + '{nombre}' + ta.value.slice(i); ta.focus(); vista(); };
+  $('texto').oninput = vista;
+
+  $('btnVer').onclick = function () {
+    $('destinos').innerHTML = '<p class="sub">Buscando…</p>';
+    api({ accion: 'previsualizar', filtros: filtros() }).then(function (j) {
+      if (j.muestra[0]) { muestraNombre = j.muestra[0].nombre; vista(); }
+      var filas = j.muestra.map(function (m) { return '<tr><td>' + esc(m.cliente) + '</td><td>' + esc(m.nombre) + '</td><td>+' + esc(m.telefono) + '</td><td>' + esc(m.vendedor) + '</td><td>' + esc((m.provincia || '').replace(/ \(AR\)$/, '')) + '</td><td>' + esc(m.segmento) + '</td></tr>'; }).join('');
+      $('destinos').innerHTML = '<div class="kpis">' +
+        '<div class="kpi"><b>' + fmt(j.total) + '</b><span>clientes con esos filtros</span></div>' +
+        '<div class="kpi"><b style="color:var(--ok)">' + fmt(j.destinatarios) + '</b><span>les llega (con celular)</span></div>' +
+        '<div class="kpi"><b>' + fmt(j.sin_celular) + '</b><span>sin celular en la ficha</span></div>' +
+        '<div class="kpi"><b>' + fmt(j.de_baja) + '</b><span>pidieron la baja</span></div></div>' +
+        (filas ? '<table><thead><tr><th>Cliente</th><th>Saludo</th><th>Celular</th><th>Vendedor</th><th>Provincia</th><th>Segmento</th></tr></thead><tbody>' + filas + '</tbody></table>' +
+          (j.destinatarios > j.muestra.length ? '<p class="sub">Mostrando ' + j.muestra.length + ' de ' + fmt(j.destinatarios) + '.</p>' : '') : '<p class="vacio">No hay clientes con celular para esos filtros.</p>');
+    }).catch(function (e) { $('destinos').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
+  };
+
+  $('btnCrear').onclick = function () {
+    var nombre = $('nombre').value.trim(), texto = $('texto').value.trim();
+    if (!nombre) { $('msgCrear').className = 'msg err'; $('msgCrear').textContent = 'Poné un nombre a la campaña.'; return; }
+    api({ accion: 'previsualizar', filtros: filtros() }).then(function (j) {
+      if (!j.destinatarios) throw new Error('No hay destinatarios con celular para esos filtros.');
+      if (!confirm('Se va a crear la campaña "' + nombre + '" para ' + j.destinatarios + ' clientes y se le pide a Meta que apruebe el mensaje.\n\nTodavía NO se envía nada: el envío lo confirmás vos cuando esté aprobada.\n\n¿Seguimos?')) return null;
+      $('btnCrear').disabled = true; $('msgCrear').className = 'msg'; $('msgCrear').textContent = 'Creando…';
+      return api({ accion: 'crear', nombre: nombre, texto: texto, filtros: filtros() });
+    }).then(function (r) {
+      if (!r) return;
+      $('msgCrear').className = r.estado === 'error_plantilla' ? 'msg err' : 'msg ok';
+      $('msgCrear').textContent = r.estado === 'error_plantilla' ? ('Se guardó, pero Meta no aceptó el mensaje: ' + r.error) : ('Listo: campaña creada para ' + r.destinatarios + ' clientes. Meta la está revisando; cuando la apruebe vas a poder enviarla.');
+      cargarLista();
+    }).catch(function (e) { $('msgCrear').className = 'msg err'; $('msgCrear').textContent = e.message; })
+      .then(function () { $('btnCrear').disabled = false; });
+  };
+
+  var NOMBRES = { borrador: 'borrador', esperando_aprobacion: 'esperando aprobación de Meta', lista: 'lista para enviar', enviando: 'enviando', terminada: 'terminada', rechazada: 'rechazada por Meta', error_plantilla: 'error en el mensaje', cancelada: 'cancelada' };
+  function tarjeta(c, r) {
+    var d = document.createElement('div'); d.className = 'camp';
+    var puedeEnviar = c.estado === 'lista' || c.estado === 'enviando';
+    d.innerHTML = '<div class="tit"><div><b>' + esc(c.nombre) + '</b><div class="sub">#' + c.id + ' · ' + esc(new Date(c.creado).toLocaleString('es-AR')) + ' · ' + esc(c.creado_por || '') + '</div></div><span class="estado ' + esc(c.estado) + '">' + esc(NOMBRES[c.estado] || c.estado) + '</span></div>' +
+      (r ? '<div class="kpis"><div class="kpi"><b>' + fmt(r.total) + '</b><span>destinatarios</span></div><div class="kpi"><b>' + fmt(r.enviados) + '</b><span>enviados</span></div><div class="kpi"><b>' + fmt(r.entregados) + '</b><span>entregados</span></div><div class="kpi"><b>' + fmt(r.leidos) + '</b><span>leídos</span></div><div class="kpi"><b style="color:var(--ok)">' + fmt(r.respondieron) + '</b><span>respondieron</span></div><div class="kpi"><b style="color:var(--err)">' + fmt(r.errores) + '</b><span>errores</span></div></div>' : '') +
+      '<details><summary class="sub" style="cursor:pointer">Ver mensaje</summary><div class="wa" style="margin-top:8px;min-height:0"><div class="burbuja">' + esc(c.texto) + '<div class="pie">Respondé BAJA para no recibir más mensajes</div></div></div></details>' +
+      (c.error ? '<p class="msg err">' + esc(c.error) + '</p>' : '') +
+      '<div class="fila" style="margin-top:10px"></div><div class="msg"></div>';
+    var fila = d.querySelector('.fila'), msg = d.querySelectorAll('.msg')[d.querySelectorAll('.msg').length - 1];
+    var b1 = document.createElement('button'); b1.textContent = '↻ Estado'; b1.onclick = function () { b1.disabled = true; api({ accion: 'estado', id: c.id }).then(function (j) { d.replaceWith(tarjeta(j.campana, j.resumen)); }).catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; b1.disabled = false; }); };
+    fila.appendChild(b1);
+    if (puedeEnviar && r && r.pendientes) {
+      var b2 = document.createElement('button'); b2.className = 'pri';
+      var n = Math.min(r.pendientes, OPC.tanda); b2.textContent = 'Enviar tanda (' + n + ' de ' + r.pendientes + ' pendientes)';
+      b2.onclick = function () {
+        if (!confirm('Se van a enviar ' + n + ' mensajes de la campaña "' + c.nombre + '" por WhatsApp. Esto no se puede deshacer.\n\n¿Enviar?')) return;
+        b2.disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
+        api({ accion: 'enviar', id: c.id }).then(function (j) {
+          if (j.aviso) { msg.className = 'msg err'; msg.textContent = j.aviso; b2.disabled = false; return; }
+          return api({ accion: 'estado', id: c.id }).then(function (k) { var nt = tarjeta(k.campana, k.resumen); d.replaceWith(nt); var m2 = nt.querySelectorAll('.msg'); m2 = m2[m2.length - 1]; m2.className = 'msg ok'; m2.textContent = 'Enviados ' + j.enviados + (j.errores ? ' · errores ' + j.errores : '') + (j.omitidos ? ' · omitidos ' + j.omitidos : '') + ' · quedan ' + j.quedan + '.'; });
+        }).catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; b2.disabled = false; });
+      };
+      fila.appendChild(b2);
+    }
+    if (['borrador', 'esperando_aprobacion', 'lista', 'enviando'].indexOf(c.estado) >= 0) {
+      var b3 = document.createElement('button'); b3.className = 'peligro'; b3.textContent = 'Cancelar';
+      b3.onclick = function () { if (!confirm('¿Cancelar la campaña "' + c.nombre + '"? Los mensajes ya enviados no se pueden borrar.')) return; api({ accion: 'cancelar', id: c.id }).then(cargarLista).catch(function (e) { msg.className = 'msg err'; msg.textContent = e.message; }); };
+      fila.appendChild(b3);
+    }
+    return d;
+  }
+  function cargarLista() {
+    api({ accion: 'lista' }).then(function (j) {
+      var cont = $('lista'); cont.innerHTML = '';
+      if (!j.campanas.length) { cont.innerHTML = '<div class="vacio">Todavía no hay campañas.</div>'; return; }
+      j.campanas.forEach(function (c) {
+        var t = tarjeta(c, null); cont.appendChild(t);
+        api({ accion: 'estado', id: c.id }).then(function (k) { t.replaceWith(tarjeta(k.campana, k.resumen)); }).catch(function () {});
+      });
+    }).catch(function (e) { $('lista').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
+  }
+  $('btnRefrescar').onclick = cargarLista;
+
+  (window.PORTAL_ACCESO || Promise.resolve({ es_admin: true })).then(function (a) {
+    if (a && a.es_admin === false) { document.querySelector('main').innerHTML = '<div class="card">Las campañas son solo para administradores.</div>'; return; }
+    api({ accion: 'opciones' }).then(function (o) {
+      OPC = o;
+      chips('f-provincias', 'provincias', o.provincias); chips('f-segmentos', 'segmentos', o.segmentos);
+      chips('f-vendedores', 'vendedores', o.vendedores); chips('f-empresas', 'empresas', o.empresas);
+      resumenFiltro();
+    }).catch(function (e) { $('destinos').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
+    vista(); cargarLista();
+  });
+})();
+</script>
+</body>
+</html>
