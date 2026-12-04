@@ -14,6 +14,7 @@
   header h1 { margin:4px 0 6px; font-size:24px; }
   header p { margin:0; color:var(--sub); }
   main { max-width:1100px; margin:0 auto; padding:12px 24px 60px; display:grid; gap:16px; }
+  #consumo td:last-child, #consumo th:last-child { white-space:nowrap; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
   .card h2 { margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px; }
   .aviso { background:#2a2410; border:1px solid #5a4a10; color:#f3dd8a; border-radius:10px; padding:10px 14px; font-size:13px; line-height:1.45; }
@@ -104,6 +105,11 @@ Te escribimos porque esta semana tenemos novedades en iluminación que te pueden
     <h2>3 · Campañas <button id="btnRefrescar" style="margin-left:auto;padding:5px 10px;font-size:12px">↻ Actualizar</button></h2>
     <div id="lista"><div class="vacio">Cargando…</div></div>
   </section>
+
+  <section class="card">
+    <h2>4 · Consumo del bot <span class="fila" style="margin-left:auto"><button id="mesAnt" style="padding:5px 10px;font-size:12px">‹ Mes anterior</button><button id="mesAct" style="padding:5px 10px;font-size:12px">Este mes</button></span></h2>
+    <div id="consumo"><div class="vacio">Cargando…</div></div>
+  </section>
 </main>
 
 <script>
@@ -118,6 +124,8 @@ Te escribimos porque esta semana tenemos novedades en iluminación que te pueden
   var sel = { provincias: [], segmentos: [], vendedores: [], empresas: [] };
   var OPC = { tanda: 50, max_dia: 200 };
   var muestraNombre = 'Luz Paraná';
+  var PRECIO_MKT = 0.0618;
+  var usd = function (n) { return 'US$ ' + Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
   function sesion() { try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; } }
   function token() {
@@ -196,7 +204,7 @@ Te escribimos porque esta semana tenemos novedades en iluminación que te pueden
     var d = document.createElement('div'); d.className = 'camp';
     var puedeEnviar = c.estado === 'lista' || c.estado === 'enviando';
     d.innerHTML = '<div class="tit"><div><b>' + esc(c.nombre) + '</b><div class="sub">#' + c.id + ' · ' + esc(new Date(c.creado).toLocaleString('es-AR')) + ' · ' + esc(c.creado_por || '') + '</div></div><span class="estado ' + esc(c.estado) + '">' + esc(NOMBRES[c.estado] || c.estado) + '</span></div>' +
-      (r ? '<div class="kpis"><div class="kpi"><b>' + fmt(r.total) + '</b><span>destinatarios</span></div><div class="kpi"><b>' + fmt(r.enviados) + '</b><span>enviados</span></div><div class="kpi"><b>' + fmt(r.entregados) + '</b><span>entregados</span></div><div class="kpi"><b>' + fmt(r.leidos) + '</b><span>leídos</span></div><div class="kpi"><b style="color:var(--ok)">' + fmt(r.respondieron) + '</b><span>respondieron</span></div><div class="kpi"><b style="color:var(--err)">' + fmt(r.errores) + '</b><span>errores</span></div></div>' : '') +
+      (r ? '<div class="kpis"><div class="kpi"><b>' + fmt(r.total) + '</b><span>destinatarios</span></div><div class="kpi"><b>' + fmt(r.enviados) + '</b><span>enviados</span></div><div class="kpi"><b>' + fmt(r.entregados) + '</b><span>entregados</span></div><div class="kpi"><b>' + fmt(r.leidos) + '</b><span>leídos</span></div><div class="kpi"><b style="color:var(--ok)">' + fmt(r.respondieron) + '</b><span>respondieron</span></div><div class="kpi"><b style="color:var(--err)">' + fmt(r.errores) + '</b><span>errores</span></div><div class="kpi"><b>' + usd(r.enviados * PRECIO_MKT) + '</b><span>costo estimado (Meta)</span></div></div>' : '') +
       '<details><summary class="sub" style="cursor:pointer">Ver mensaje</summary><div class="wa" style="margin-top:8px;min-height:0"><div class="burbuja">' + esc(c.texto) + '<div class="pie">Respondé BAJA para no recibir más mensajes</div></div></div></details>' +
       (c.error ? '<p class="msg err">' + esc(c.error) + '</p>' : '') +
       '<div class="fila" style="margin-top:10px"></div><div class="msg"></div>';
@@ -235,6 +243,36 @@ Te escribimos porque esta semana tenemos novedades en iluminación que te pueden
   }
   $('btnRefrescar').onclick = cargarLista;
 
+  function cargarConsumo(mes) {
+    $('consumo').innerHTML = '<div class="vacio">Cargando…</div>';
+    api({ accion: 'consumo', mes: mes || '' }).then(function (c) {
+      PRECIO_MKT = (c.whatsapp.precios && c.whatsapp.precios.marketing) || PRECIO_MKT;
+      var w = c.whatsapp, p = w.precios || {};
+      var nombreMes = new Date(c.mes + '-15').toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+      var tok = function (n) { return Number(n || 0) >= 1e6 ? (n / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M' : fmt(Math.round((n || 0) / 1000)) + ' mil'; };
+      $('consumo').innerHTML =
+        '<p class="sub" style="margin:0 0 10px">' + esc(nombreMes) + (c.en_curso ? ' · en curso (día ' + c.dias + ' de ' + c.dias_mes + ')' : '') + ' · ' + fmt(c.conversaciones) + ' clientes escribieron</p>' +
+        '<div class="kpis">' +
+          '<div class="kpi"><b style="color:var(--acc)">' + usd(c.total_usd) + '</b><span>gastado en el mes</span></div>' +
+          (c.en_curso ? '<div class="kpi"><b>' + usd(c.proyeccion_usd) + '</b><span>proyección a fin de mes</span></div>' : '') +
+          '<div class="kpi"><b>' + usd(c.ia.usd) + '</b><span>IA (Claude)</span></div>' +
+          '<div class="kpi"><b>' + usd(w.usd.servicio + w.usd.utilidad + w.usd.marketing) + '</b><span>WhatsApp (Meta)</span></div>' +
+        '</div>' +
+        '<table><thead><tr><th>Concepto</th><th>Cantidad</th><th>Precio</th><th style="text-align:right">US$</th></tr></thead><tbody>' +
+          '<tr><td>IA · atención a clientes</td><td>' + fmt(c.ia.llamadas) + ' consultas a Claude · ' + tok(c.ia.entrada + c.ia.cache_lect + c.ia.cache_escr) + ' tokens leídos (' + tok(c.ia.cache_lect) + ' desde caché) · ' + tok(c.ia.salida) + ' escritos</td><td>' + esc(c.modelo) + '</td><td style="text-align:right">' + usd(c.ia.clientes) + '</td></tr>' +
+          '<tr><td>IA · seguimientos a vendedores</td><td></td><td></td><td style="text-align:right">' + usd(c.ia.seguimientos) + '</td></tr>' +
+          '<tr><td>WhatsApp · respuestas (servicio)</td><td>' + fmt(w.servicio) + ' mensajes (los primeros ' + fmt(w.gratis_servicio) + ' del mes son gratis)</td><td>US$ ' + String(p.servicio).replace('.', ',') + ' c/u</td><td style="text-align:right">' + usd(w.usd.servicio) + '</td></tr>' +
+          '<tr><td>WhatsApp · avisos a vendedores (utilidad)</td><td>' + fmt(w.utilidad) + ' mensajes</td><td>US$ ' + String(p.utilidad).replace('.', ',') + ' c/u</td><td style="text-align:right">' + usd(w.usd.utilidad) + '</td></tr>' +
+          '<tr><td>WhatsApp · campañas (marketing)</td><td>' + fmt(w.marketing) + ' mensajes</td><td>US$ ' + String(p.marketing).replace('.', ',') + ' c/u</td><td style="text-align:right">' + usd(w.usd.marketing) + '</td></tr>' +
+          '<tr><td><b>Total</b></td><td></td><td></td><td style="text-align:right"><b>' + usd(c.total_usd) + '</b></td></tr>' +
+        '</tbody></table>' +
+        '<p class="sub">' + esc(c.nota) + '</p>';
+    }).catch(function (e) { $('consumo').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
+  }
+  var hoy = new Date(), mesAct = hoy.toISOString().slice(0, 7), dAnt = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15), mesAnt = dAnt.getFullYear() + '-' + String(dAnt.getMonth() + 1).padStart(2, '0');
+  $('mesAct').onclick = function () { cargarConsumo(mesAct); };
+  $('mesAnt').onclick = function () { cargarConsumo(mesAnt); };
+
   (window.PORTAL_ACCESO || Promise.resolve({ es_admin: true })).then(function (a) {
     if (a && a.es_admin === false) { document.querySelector('main').innerHTML = '<div class="card">Las campañas son solo para administradores.</div>'; return; }
     api({ accion: 'opciones' }).then(function (o) {
@@ -243,7 +281,7 @@ Te escribimos porque esta semana tenemos novedades en iluminación que te pueden
       chips('f-vendedores', 'vendedores', o.vendedores); chips('f-empresas', 'empresas', o.empresas);
       resumenFiltro();
     }).catch(function (e) { $('destinos').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
-    vista(); cargarLista();
+    vista(); cargarLista(); cargarConsumo();
   });
 })();
 </script>
